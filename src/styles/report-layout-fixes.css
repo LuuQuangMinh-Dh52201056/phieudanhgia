@@ -8,3 +8,33 @@
   .checklist-report-table__row {
   min-height: 51px !important;
 }
+
+/* Keep the standard sheet height for ordinary content and let the body grow
+   before the footer when the notes need more room. Use the same sizing on
+   screen, in the PNG renderer, and when printing. */
+.report-page.checklist-report,
+.report-page:not(.checklist-report) {
+  height: auto !important;
+  max-height: none !important;
+}
+
+.report-page.checklist-report .checklist-report-comment {
+  grid-template-rows: auto !important;
+}
+
+.report-page.checklist-report .checklist-report-comment > p {
+  max-height: none !important;
+}
+
+.report-page.checklist-report .checklist-report-comment > div {
+  height: auto !important;
+}
+
+/* Leave room for the signature above the fixed footer on a standard sa hình
+   sheet. The comment sets the row height when it needs more space. */
+.report-page:not(.checklist-report) :is(.report-comment-signature, .report-signature),
+.report-page.report-export-flat:not(.checklist-report) :is(.report-comment-signature, .report-signature) {
+  height: auto !important;
+  min-height: 194px !important;
+  max-height: none !important;
+}

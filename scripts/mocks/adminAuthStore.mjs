@@ -1,25 +1,22 @@
+import { takeAdminAccessToken } from '../../src/utils/adminAccessLink.ts'
+
 const copy = (value) => structuredClone(value)
 const listeners = new Set()
-const deviceKey = '__E2E_ADMIN_DEVICE__'
-const deviceApprovalKey = '__E2E_ADMIN_DEVICE_APPROVED__'
-const savedDevice = localStorage.getItem(deviceKey)
+const sessionKey = '__E2E_ADMIN_LINK_SESSION__'
+const authorizedUser = { uid: 'e2e-authorized-admin', email: 'admin@example.invalid' }
+const savedSession = localStorage.getItem(sessionKey) === authorizedUser.uid
 let session = {
   loading: false,
   configured: true,
-  user: { uid: 'e2e-authorized-admin', email: 'admin@example.invalid' },
+  user: authorizedUser,
   isAuthorized: true,
   error: '',
   ...(globalThis.__E2E_AUTH_INITIAL__ ?? {}),
-  ...(savedDevice ? {
-    user: { uid: savedDevice, email: null, isAnonymous: true },
-    isAuthorized: localStorage.getItem(deviceApprovalKey) === savedDevice,
-  } : {}),
+  ...(savedSession ? { user: authorizedUser, isAuthorized: true } : {}),
 }
-let signInOptions = { outcome: 'authorized' }
-let heldSignIn = null
-const loginCalls = []
-let signOutCalls = 0
-let deviceCalls = 0
+let heldLink = null
+let pendingLink
+let linkCalls = 0
 
 function emit(updates) {
   session = { ...session, ...copy(updates) }
@@ -34,44 +31,37 @@ export function subscribeAdminSession(onState) {
   return () => listeners.delete(onState)
 }
 
-export async function signInAdmin(email, password) {
-  loginCalls.push({ email: email.trim(), hasPassword: Boolean(password) })
-  if (heldSignIn) await heldSignIn.promise
-  if (!session.configured) throw new Error('Chưa thiết lập UID quản trị. Cấu hình VITE_FIREBASE_ADMIN_UIDS.')
-  if (!email.trim() || !password) throw new Error('Vui lòng nhập email và mật khẩu.')
-  if (signInOptions.outcome === 'error') throw new Error(signInOptions.message || 'Email hoặc mật khẩu không đúng.')
-  if (signInOptions.outcome === 'denied') {
-    emit({ user: null, isAuthorized: false, loading: false, error: '' })
-    throw new Error('Tài khoản này không có quyền quản trị danh mục. Vui lòng dùng tài khoản được cấp quyền.')
-  }
-  emit({ loading: false, user: { uid: 'e2e-authorized-admin', email: email.trim() }, isAuthorized: true, error: '' })
+export function consumeAdminAccessLink() {
+  const token = takeAdminAccessToken()
+  if (token === null) return pendingLink
+  const attempt = (async () => {
+    if (!session.configured) throw new Error('Ứng dụng chưa được cấu hình UID quản trị.')
+    if (session.isAuthorized) return
+    linkCalls += 1
+    if (heldLink) await heldLink.promise
+    if (token === 'e2e.unapproved.token') throw new Error('Liên kết này chưa được cấp quyền quản trị.')
+    if (token !== 'e2e.valid.token') throw new Error('Liên kết quản trị không hợp lệ hoặc đã hết hạn.')
+    localStorage.setItem(sessionKey, authorizedUser.uid)
+    emit({ loading: false, user: authorizedUser, isAuthorized: true, error: '' })
+  })()
+  pendingLink = attempt
+  const clear = () => { if (pendingLink === attempt) pendingLink = undefined }
+  void attempt.then(clear, clear)
+  return attempt
 }
 
 export async function signOutAdmin() {
-  signOutCalls += 1
-  localStorage.removeItem(deviceKey)
+  localStorage.removeItem(sessionKey)
   emit({ loading: false, user: null, isAuthorized: false, error: '' })
 }
 
-export async function startAdminDevice() {
-  deviceCalls += 1
-  const uid = 'e2e-device-uid'
-  localStorage.setItem(deviceKey, uid)
-  emit({ user: { uid, email: null, isAnonymous: true }, isAuthorized: false, error: '' })
-}
-
 globalThis.__E2E_AUTH__ = {
-  snapshot: () => ({ ...copy(session), loginCalls: copy(loginCalls), signOutCalls, deviceCalls }),
+  snapshot: () => ({ ...copy(session), linkCalls }),
   setSession: emit,
-  approveDevice() {
-    localStorage.setItem(deviceApprovalKey, session.user.uid)
-    emit({ isAuthorized: true })
-  },
-  configureSignIn(options) { signInOptions = { outcome: 'authorized', ...copy(options) } },
-  holdSignIn() {
+  holdLink() {
     let release
     const promise = new Promise((resolve) => { release = resolve })
-    heldSignIn = { promise, release }
+    heldLink = { promise, release }
   },
-  releaseSignIn() { heldSignIn?.release(); heldSignIn = null },
+  releaseLink() { heldLink?.release(); heldLink = null },
 }

@@ -11,6 +11,7 @@ const baseUrl = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:4173'
 const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
 const artifactDir = path.resolve('artifacts/e2e')
 const blockedExternalRequests = []
+const longTeacherComment = ['Cần luyện dốc cầu.', ...Array(24).fill('Chú ý điều chỉnh tốc độ.')].join('\n').slice(0, 500)
 const bCourseOrder = [
   'lesson-start',
   'lesson-pedestrian',
@@ -29,7 +30,7 @@ function assert(condition, message) {
   if (!condition) throw new Error(message)
 }
 
-function assertChecklistGeometry(metrics, reportName) {
+function assertReportGeometry(metrics, reportName) {
   assert(metrics, `${reportName}: chưa ghi nhận hình học phiếu`)
   assert(metrics.bodyScrollHeight <= metrics.bodyClientHeight + 1, `${reportName}: thân phiếu bị cắt ${metrics.bodyScrollHeight - metrics.bodyClientHeight}px`)
   assert(metrics.commentBottom <= metrics.bodyInnerBottom + 1, `${reportName}: khung nhận xét vượt thân phiếu/đè footer`)
@@ -37,13 +38,15 @@ function assertChecklistGeometry(metrics, reportName) {
   assert(metrics.commentTextBottom <= metrics.commentInnerBottom + 1, `${reportName}: nội dung nhận xét bị cắt trong khung`)
 }
 
-async function watchChecklistGeometry(page, reportName) {
+async function watchReportGeometry(page, reportName) {
   const preview = await page.getByTestId('evaluation-report').evaluate((report) => {
     const measure = () => {
       const scale = report.getBoundingClientRect().width / 1080
-      const body = report.querySelector('.checklist-report-body')
-      const comment = report.querySelector('.checklist-report-comment')
-      const signature = comment.querySelector('div strong')
+      const body = report.querySelector('.checklist-report-body, .report-body')
+      const comment = report.querySelector('.checklist-report-comment, .report-comment-signature')
+      const commentText = comment.querySelector('p')
+      const commentBox = comment.querySelector('.report-teacher-comment') ?? comment
+      const signature = comment.querySelector('.signature-line') ?? comment.querySelector('div strong')
       const textBottom = (element) => {
         const range = document.createRange()
         range.selectNodeContents(element)
@@ -54,26 +57,26 @@ async function watchChecklistGeometry(page, reportName) {
         bodyClientHeight: body.clientHeight,
         bodyInnerBottom: body.getBoundingClientRect().bottom / scale - parseFloat(getComputedStyle(body).paddingBottom),
         commentBottom: comment.getBoundingClientRect().bottom / scale,
-        commentInnerBottom: comment.getBoundingClientRect().bottom / scale - parseFloat(getComputedStyle(comment).paddingBottom) - 1,
+        commentInnerBottom: commentBox.getBoundingClientRect().bottom / scale - parseFloat(getComputedStyle(commentBox).paddingBottom) - 1,
         signatureBottom: signature.getBoundingClientRect().bottom / scale,
         signatureTextBottom: textBottom(signature),
-        commentTextBottom: textBottom(comment.querySelector('p')),
+        commentTextBottom: textBottom(commentText),
       }
     }
-    window.__E2E_FLAT_CHECKLIST_GEOMETRY__ = null
+    window.__E2E_FLAT_REPORT_GEOMETRY__ = null
     const observer = new MutationObserver(() => {
-      if (report.classList.contains('report-export-flat')) window.__E2E_FLAT_CHECKLIST_GEOMETRY__ = measure()
-      else if (window.__E2E_FLAT_CHECKLIST_GEOMETRY__) observer.disconnect()
+      if (report.classList.contains('report-export-flat')) window.__E2E_FLAT_REPORT_GEOMETRY__ = measure()
+      else if (window.__E2E_FLAT_REPORT_GEOMETRY__) observer.disconnect()
     })
     observer.observe(report, { attributes: true, attributeFilter: ['class', 'style'] })
     return measure()
   })
-  assertChecklistGeometry(preview, `${reportName} xem trước`)
+  assertReportGeometry(preview, `${reportName} xem trước`)
 }
 
-async function assertExportedChecklistGeometry(page, reportName) {
-  const metrics = await page.evaluate(() => window.__E2E_FLAT_CHECKLIST_GEOMETRY__)
-  assertChecklistGeometry(metrics, `${reportName} khi dựng PNG`)
+async function assertExportedReportGeometry(page, reportName) {
+  const metrics = await page.evaluate(() => window.__E2E_FLAT_REPORT_GEOMETRY__)
+  assertReportGeometry(metrics, `${reportName} khi dựng PNG`)
 }
 
 async function assertOfflineServer() {
@@ -288,6 +291,7 @@ try {
   assert(await page.getByTestId('check-basic-pedals-UNCLEAR').count() === 1, 'Mỗi nội dung cơ bản phải có ô Chưa rõ')
   await page.getByRole('button', { name: 'Đánh dấu tất cả là Đã hiểu' }).click()
   await page.getByTestId('overall-BASIC_UNDERSTOOD').click()
+  await page.locator('.teacher-comment-card textarea').fill(longTeacherComment)
   await page.screenshot({ path: path.join(artifactDir, 'basic-checklist-mobile.png'), fullPage: false })
   await page.getByRole('button', { name: 'Xem phiếu đánh giá' }).click()
   const basicReportText = await page.getByTestId('evaluation-report').innerText()
@@ -297,7 +301,7 @@ try {
   assert(basicReportText.includes('SỐ SÀN'), 'Huy hiệu phiếu cơ bản phải ghi rõ loại xe SỐ SÀN')
   assert(!basicReportText.includes('QUỐC ANH'), 'Phiếu cơ bản không được còn thương hiệu Quốc Anh')
   await assertReportFooterBrand(page, 'Phiếu tập cơ bản')
-  await watchChecklistGeometry(page, 'Phiếu tập cơ bản đủ 16 nội dung')
+  await watchReportGeometry(page, 'Phiếu tập cơ bản đủ 16 nội dung và nhận xét dài')
   await page.getByTestId('save-evaluation').click()
   const basicDownloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Tải PNG', exact: true }).click()
@@ -308,7 +312,7 @@ try {
   assert(basicDownloadPath, 'Không nhận được tệp PNG tập cơ bản')
   await copyFile(basicDownloadPath, path.join(artifactDir, 'basic-exported-report.png'))
   await assertExportedLogos(page, await readFile(basicDownloadPath), 'Phiếu tập cơ bản')
-  await assertExportedChecklistGeometry(page, 'Phiếu tập cơ bản đủ 16 nội dung')
+  await assertExportedReportGeometry(page, 'Phiếu tập cơ bản đủ 16 nội dung và nhận xét dài')
 
   await page.goto(baseUrl)
   await chooseVehicle(page, 'HẠNG XE B SỐ SÀN', 'ĐƯỜNG TRƯỜNG')
@@ -327,7 +331,7 @@ try {
   assert(roadReportText.includes('PHIẾU ĐÁNH GIÁ ĐÀO TẠO HỌC VIÊN'), 'Phiếu đường trường phải có đúng tiêu đề mẫu')
   assert(roadReportText.includes('Đạt yêu cầu'), 'Phiếu đường trường phải hiển thị đánh giá chung')
   await assertReportFooterBrand(page, 'Phiếu đường trường')
-  await watchChecklistGeometry(page, 'Phiếu đường trường')
+  await watchReportGeometry(page, 'Phiếu đường trường')
   await page.getByTestId('save-evaluation').click()
   const roadDownloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Tải PNG', exact: true }).click()
@@ -338,7 +342,7 @@ try {
   assert(roadDownloadPath, 'Không nhận được tệp PNG đường trường')
   await copyFile(roadDownloadPath, path.join(artifactDir, 'road-exported-report.png'))
   await assertExportedLogos(page, await readFile(roadDownloadPath), 'Phiếu đường trường')
-  await assertExportedChecklistGeometry(page, 'Phiếu đường trường')
+  await assertExportedReportGeometry(page, 'Phiếu đường trường')
 
   await page.goto(baseUrl)
 
@@ -354,6 +358,7 @@ try {
   await page.getByTestId('status-right-angle-NOTICE').click()
   await page.getByTestId('status-emergency-NOTICE').click()
   await page.getByRole('button', { name: 'Cần luyện dốc cầu' }).click()
+  await page.locator('.teacher-comment-card textarea').fill(longTeacherComment)
   await page.locator('#lesson-hill').screenshot({ path: path.join(artifactDir, 'evaluation-mobile.png') })
   await page.getByRole('button', { name: 'Xem phiếu đánh giá' }).click()
 
@@ -366,6 +371,7 @@ try {
   assert(reportText.includes('SỐ SÀN'), 'Huy hiệu phiếu sa hình phải ghi rõ loại xe SỐ SÀN')
   assert(reportText.includes('AN TOÀN — TRÁCH NHIỆM — VỮNG TAY LÁI'), 'Phiếu sa hình phải dùng đúng phương châm Phú Giáo')
   await assertReportFooterBrand(page, 'Phiếu sa hình')
+  await watchReportGeometry(page, 'Phiếu sa hình có nhận xét dài')
   const reportTail = [
     'Ghép xe dọc vào nơi đỗ',
     'Ghép xe ngang vào nơi đỗ',
@@ -383,6 +389,7 @@ try {
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Tải PNG', exact: true }).click()
   const download = await downloadPromise
+  await assertExportedReportGeometry(page, 'Phiếu sa hình có nhận xét dài')
   const [year, month, day] = bssDate.split('-')
   assert(download.suggestedFilename() === `DanhGiaSaHinh_NguyenVanAn_${day}-${month}-${year}.png`, `Tên ảnh không đúng: ${download.suggestedFilename()}`)
   const downloadPath = await download.path()

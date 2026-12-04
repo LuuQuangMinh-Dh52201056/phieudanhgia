@@ -6,19 +6,19 @@ import '../styles/admin-teachers.css'
 const views = {
   overview: {
     label: 'Tổng quan',
-    title: 'Chào một ngày hiệu quả.',
-    description: 'Theo dõi hoạt động đánh giá và kết nối mọi thông tin đào tạo tại một nơi.',
+    title: 'Tổng quan đào tạo',
+    description: 'Theo dõi phiếu đánh giá, giáo viên và học viên của trung tâm.',
     Icon: LayoutDashboard,
   },
   records: {
     label: 'Phiếu đánh giá',
-    title: 'Mỗi buổi học, một bước tiến.',
+    title: 'Phiếu đánh giá',
     description: 'Tìm kiếm, xem lại và quản lý phiếu đánh giá của trung tâm.',
     Icon: ClipboardList,
   },
   directory: {
     label: 'Giáo viên & xe',
-    title: 'Đội ngũ vững. Hành trình tốt.',
+    title: 'Giáo viên và xe đào tạo',
     description: 'Quản lý giáo viên cùng phương tiện đào tạo theo từng hạng xe.',
     Icon: Users,
   },
@@ -58,7 +58,7 @@ export function AdminDashboardLayout({ view, onViewChange, status, statusAttenti
       </header>
       <div className="admin-workspace">
         <section className="admin-page-heading">
-          <div><span className="admin-eyebrow">QUẢN LÝ ĐÀO TẠO</span><h1>{title}</h1><p>{description}</p></div>
+          <div><h1>{title}</h1><p>{description}</p></div>
           {headingActions}
         </section>
         {children}

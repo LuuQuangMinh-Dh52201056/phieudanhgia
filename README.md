@@ -4,7 +4,7 @@
 
 ## Giao diện và nghiệp vụ
 
-- Giao diện mới xanh Phú Giáo, hỗ trợ máy tính và điện thoại từ 320 px.
+- Giao diện xanh lá và trắng, hỗ trợ máy tính và điện thoại từ 320 px.
 - Giáo viên chọn hạng xe và nội dung tập, nhập thông tin học viên, đánh giá rồi xem trước phiếu. Bấm **Lưu phiếu đánh giá** để chốt nội dung tại trung tâm và mở thao tác lưu ảnh.
 - Giáo viên chọn tên từ danh mục chung. Xe được lọc đúng BSS, BTĐ, C1. Lần tập chọn từ 1 đến 10.
 - Cơ bản có 16 mục; đường trường có 11 mục. Sa hình B có 11 bài, C1 có 10 bài; tình huống khẩn cấp đánh giá riêng.
@@ -35,23 +35,15 @@ npm run dev
 
 Mở địa chỉ terminal hiển thị, thường là http://localhost:5173. Nếu thiếu cấu hình, ứng dụng hiện hướng dẫn thay vì màn hình trắng.
 
-Các biến bắt buộc gồm `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` và `VITE_FIREBASE_APP_ID`. Khi build với project `webdanhgia-3417e`, Vite lấy UID từ `firebase/firestore.rules` nếu `VITE_FIREBASE_ADMIN_UIDS` trống hoặc chứa giá trị mẫu. Với project Firebase khác, đặt biến này bằng danh sách UID quản trị, phân cách bằng dấu phẩy. Mật khẩu chỉ nhập trên form đăng nhập.
+Các biến bắt buộc gồm `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` và `VITE_FIREBASE_APP_ID`. Khi build với project `webdanhgia-3417e`, Vite lấy UID từ `firebase/firestore.rules` nếu `VITE_FIREBASE_ADMIN_UIDS` trống hoặc chứa giá trị mẫu. Với project Firebase khác, đặt biến này bằng danh sách UID quản trị, phân cách bằng dấu phẩy.
 
 ## Thiết lập quyền sửa và xóa trên Firebase
 
-Đọc hướng dẫn đầy đủ tại [firebase/README.md](firebase/README.md). Các bước chính:
-
-1. Bật Email/Password trong Firebase Authentication và tạo/chọn tài khoản quản trị.
-2. Điền UID vào danh sách `adminUids` trong [firebase/firestore.rules](firebase/firestore.rules). Nếu Render có biến `VITE_FIREBASE_ADMIN_UIDS`, đặt biến này theo cùng danh sách.
-3. Publish toàn bộ Rules mới trong Firestore Database → Rules.
-4. Trên dịch vụ Render của website, chọn **Manual Deploy → Deploy latest commit**. Nếu vừa đổi biến môi trường, chọn **Save, rebuild, and deploy** để Vite đọc biến trong lần build mới.
-5. Đăng nhập admin và kiểm tra sửa, xóa phiếu, giáo viên và xe bằng dữ liệu thử.
+Đường dẫn quản trị mở thẳng Tổng quan. Dùng liên kết riêng để kích hoạt quyền trên trình duyệt lần đầu. Các lần sau, trình duyệt mở trực tiếp dữ liệu và các thao tác quản lý từ phiên Firebase đã lưu. [Cách cấp và thu hồi quyền quản trị](firebase/README.md#cấp-liên-kết-quản-trị-riêng).
 
 Danh sách UID cho project `webdanhgia-3417e` đã được khai báo trong `firebase/firestore.rules` và `render.yaml`. Nếu dịch vụ Render được tạo ngoài Blueprint, bản build vẫn lấy danh sách từ Rules trong Git khi biến UID bị thiếu. Firebase áp dụng quyền dữ liệu sau khi Publish Rules trên Console.
 
 Danh mục giáo viên và xe hỗ trợ luồng lập phiếu của giáo viên chưa đăng nhập. Quyền ghi danh mục và đọc, sửa, xóa phiếu thuộc tài khoản quản trị. Quản trị viên có thể sửa thông tin buổi tập, mức đánh giá, lỗi, ghi chú và kết quả chung trên bản ghi hiện có. Hạng xe và loại phiếu xác định bộ tiêu chí của bản ghi và được giữ khi sửa.
-
-Đường dẫn quản trị mở thẳng giao diện Tổng quan. Thống kê, danh sách và các thao tác quản lý tải khi trình duyệt có phiên quản trị hợp lệ. Với trình duyệt mới, mục **Dùng thiết bị này** nằm ngay trong Tổng quan. [Cách cấp và thu hồi quyền thiết bị](firebase/README.md#truy-cập-quản-trị-bằng-thiết-bị).
 
 ## Kiểm tra
 
@@ -66,7 +58,7 @@ Với server dữ liệu mẫu đang chạy ở terminal thứ nhất, mở term
 npm run test:e2e
 ```
 
-E2E dùng Chrome trên Windows và dữ liệu mẫu trong bộ nhớ. Bộ kiểm tra bao gồm đăng nhập, sửa và xóa trong quản trị, chốt kết luận trước khi lưu, ba loại phiếu, xuất PNG và thao tác chia sẻ mô phỏng. Kiểm tra việc lưu vào thư viện ảnh cần thực hiện trên thiết bị thật. Ảnh QA được ghi vào `artifacts/e2e/`.
+E2E dùng Chrome trên Windows và dữ liệu mẫu trong bộ nhớ. Bộ kiểm tra bao gồm liên kết quản trị, thêm, sửa và xóa, chốt kết luận trước khi lưu, ba loại phiếu, xuất PNG và thao tác chia sẻ mô phỏng. Kiểm tra việc lưu vào thư viện ảnh cần thực hiện trên thiết bị thật. Ảnh QA được ghi vào `artifacts/e2e/`.
 
 Kiểm tra quyền bằng Firestore Emulator thật, yêu cầu Java 21 trở lên:
 
@@ -97,4 +89,4 @@ Giữ cấu hình Static Site trong `render.yaml`:
 - Publish directory: `dist`
 - Rewrite: `/*` → `/index.html`
 
-Thiết lập đủ biến môi trường Firebase và UID admin trên Render. Sau khi Publish Rules và redeploy, kiểm tra bằng tài khoản admin thật; các bài test local không tự thay đổi cấu hình cloud.
+Thiết lập đủ biến môi trường Firebase và UID quản trị trên Render. Sau khi Publish Rules và triển khai lại, kiểm tra trên một trình duyệt được cấp quyền bằng liên kết riêng.

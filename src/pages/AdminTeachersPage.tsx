@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toCanvas } from 'html-to-image'
-import { Activity, ArrowDownToLine, ArrowRight, Check, ChevronRight, ClipboardList, Download, Eye, LoaderCircle, Pencil, RefreshCw, Search, SlidersHorizontal, Trash2, X } from 'lucide-react'
+import { Activity, ArrowDownToLine, ArrowRight, Check, ChevronRight, ClipboardList, Download, Eye, LoaderCircle, Pencil, Plus, RefreshCw, Search, SlidersHorizontal, Trash2, X } from 'lucide-react'
 import { AdminDashboardLayout, AdminDashboardStats, type AdminView } from '../components/AdminDashboardLayout'
 import { AdminEvaluationEditDialog } from '../components/AdminEvaluationEditDialog'
 import { AdminTrainingDirectory } from '../components/AdminTrainingDirectory'
@@ -365,7 +365,11 @@ export default function AdminTeachersPage() {
         onViewChange={setView}
         status={loading ? 'Đang đồng bộ' : recordsError ? 'Kết nối gián đoạn' : 'Cập nhật trực tiếp'}
         statusAttention={Boolean(recordsError)}
-        headingActions={view !== 'directory' && <div className="admin-heading-actions"><button type="button" className="admin-button" disabled={loading} onClick={refresh}><RefreshCw size={16} className={loading ? 'admin-spin' : ''} />Làm mới</button><button type="button" className="admin-button is-primary" disabled={!filteredRecords.length} onClick={() => exportCsv(filteredRecords)}><ArrowDownToLine size={17} />Xuất CSV</button></div>}
+        headingActions={view !== 'directory' && <div className="admin-heading-actions">
+          <button type="button" className="admin-button" disabled={loading} onClick={refresh}><RefreshCw size={16} className={loading ? 'admin-spin' : ''} />Làm mới</button>
+          <button type="button" className="admin-button" disabled={!filteredRecords.length} onClick={() => exportCsv(filteredRecords)}><ArrowDownToLine size={17} />Xuất CSV</button>
+          <a className="admin-button is-primary" href="/"><Plus size={17} />Tạo phiếu</a>
+        </div>}
       >
           {message && <div className="admin-notice is-success" role="status"><Check size={18} /><span>{message}</span><button type="button" aria-label="Đóng thông báo" onClick={() => setMessage('')}><X size={16} /></button></div>}
           {recordsError && view !== 'directory' && <div className="admin-notice is-error" role="alert"><span>{recordsError}</span><button type="button" onClick={refresh}>Thử lại</button></div>}

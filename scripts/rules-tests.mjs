@@ -74,7 +74,7 @@ try {
   const admin = env.authenticatedContext(adminUid).firestore()
   const anonymous = env.unauthenticatedContext().firestore()
   const other = env.authenticatedContext('ordinary-account', { admin: true }).firestore()
-  const deviceToken = { firebase: { sign_in_provider: 'anonymous' } }
+  const deviceToken = { firebase: { sign_in_provider: 'custom' } }
   const approvedDevice = env.authenticatedContext(approvedDeviceUid, deviceToken).firestore()
   const unapprovedDevice = env.authenticatedContext('rules-test-unapproved-device', deviceToken).firestore()
   await env.withSecurityRulesDisabled(async (context) => {

@@ -14,26 +14,15 @@ Nội dung tạo phiếu kiểm tra tên giáo viên, học viên, hạng xe, lo
 
 Rules mới **đóng quyền đọc/xóa phiếu công khai**. Các phiếu cũ, kể cả danh sách hiện có, giữ nguyên; cập nhật Rules không phải thao tác xóa dữ liệu. Rules đang có trên Firebase vẫn có hiệu lực đến khi bạn Publish bản mới. [Firebase giải thích cơ chế Rules](https://firebase.google.com/docs/firestore/security/get-started).
 
-## Thiết lập tài khoản quản trị
+## Cấp liên kết quản trị riêng
 
-1. Mở đúng Firebase project mà website đang dùng. Trong **Authentication → Sign-in method**, bật **Email/Password**. Trong **Users**, tự tạo tài khoản quản trị bằng email và mật khẩu của bạn; không đưa mật khẩu vào code, Render Environment hoặc Git.
-2. Trong **Authentication → Users**, sao chép **User UID** của tài khoản dùng để quản trị. Với project `webdanhgia-3417e`, chuỗi `UID_ADMIN_THAT` trong Rules đang chụp là giá trị mẫu cần thay bằng UID thực.
-3. Với project `webdanhgia-3417e`, `firestore.rules` và `render.yaml` đã có UID được cấp cho quản trị viên. Khi đổi hoặc thêm quản trị viên, cập nhật danh sách `let adminUids` và biến `VITE_FIREBASE_ADMIN_UIDS` cùng lúc. Chuỗi bảo vệ `REPLACE_WITH_ADMIN_UID` giúp Rules từ chối cấp quyền cho cấu hình mẫu.
-4. Với project `webdanhgia-3417e`, bản build tự lấy các UID từ Rules trong Git nếu `VITE_FIREBASE_ADMIN_UIDS` trống hoặc là giá trị mẫu. Nếu đặt biến này trong Render **Environment** hoặc `.env.local`, dùng cùng danh sách UID thật, phân cách bằng dấu phẩy. Các biến `VITE_FIREBASE_*` phải cùng Firebase project. Mỗi lần đổi cấu hình cần build lại trên Render.
-5. Nếu Firebase báo lỗi tên miền đăng nhập, vào **Authentication → Settings → Authorized domains**, thêm tên miền Render/tên miền riêng đang dùng. [Hướng dẫn Email/Password của Firebase](https://firebase.google.com/docs/auth/web/password-auth).
-6. Vào **Firestore Database → Rules**, dán **toàn bộ** nội dung `firestore.rules` đã điền UID, kiểm tra rồi nhấn **Publish**. Không dán riêng đoạn danh mục hoặc thêm một `allow read, write: if true` khác: các điều kiện cho phép trùng đường dẫn được kết hợp, nên một đoạn công khai có thể mở lại dữ liệu.
-7. Tải lại website và đăng nhập quản trị. Dùng dữ liệu thử để kiểm tra sửa, xóa phiếu, giáo viên và xe. Mở cửa sổ riêng tư để kiểm tra luồng lập và lưu phiếu của giáo viên.
+1. Kiểm tra UID của quản trị viên trong **Firebase → Authentication → Users** của project `webdanhgia-3417e`. UID phải có trong `adminUids` của `firestore.rules` và trong `VITE_FIREBASE_ADMIN_UIDS` nếu biến này được đặt trực tiếp trên Render. Bản build lấy UID từ Rules trong Git khi biến này trống.
+2. Kiểm tra bản `firestore.rules` có cùng UID đã được **Publish** trong **Firestore Database → Rules**. Khi đổi biến môi trường trên Render, chọn **Save, rebuild, and deploy** để đưa cấu hình mới vào bản build.
+3. Trên máy tin cậy của người quản lý Firebase, cấu hình [Application Default Credentials](https://firebase.google.com/docs/admin/setup). Nếu dùng danh tính Google để ký từ xa, đặt `FIREBASE_ADMIN_SERVICE_ACCOUNT_ID` là email của tài khoản dịch vụ và bảo đảm danh tính hiện tại có quyền đọc Firebase Authentication và ký bằng tài khoản dịch vụ đó. [Quyền ký token Firebase](https://firebase.google.com/docs/auth/admin/create-custom-tokens).
+4. Chạy `npm run admin:link` trong thư mục dự án. Nếu có nhiều UID, chỉ định một UID bằng `npm run admin:link -- UID`. Lệnh in liên kết riêng cho người quản trị mở trên trình duyệt cần dùng.
+5. Khi mở liên kết, trang đổi token lấy phiên Firebase và xóa mã khỏi thanh địa chỉ. Phiên được giữ trên cùng trình duyệt. Sau khi chọn **Kết thúc phiên** hoặc xóa dữ liệu trang web, mở lại một liên kết còn hiệu lực.
 
-Danh sách UID ở giao diện điều khiển màn hình. Firestore Rules kiểm tra UID do Firebase Authentication xác thực trước khi cho đọc hoặc ghi.
-
-## Truy cập quản trị bằng thiết bị
-
-1. Kiểm tra Rules hiện tại đã giới hạn đọc, sửa và xóa phiếu theo `adminUids`. Bật **Anonymous** trong Firebase **Authentication → Sign-in method**.
-2. Trên trình duyệt riêng sẽ dùng để quản trị, mở trang quản trị và chọn **Dùng thiết bị này**. Sao chép mã thiết bị được tạo.
-3. Thêm mã vào `adminUids` trong `firestore.rules` và đồng bộ danh sách UID trong `render.yaml` cùng biến Render `VITE_FIREBASE_ADMIN_UIDS` nếu đang đặt trực tiếp. Publish Rules và triển khai lại web.
-4. Mở lại trang quản trị trên chính trình duyệt đã tạo mã. Firebase nhận diện thiết bị từ phiên lưu trên trình duyệt. Xóa dữ liệu trang web hoặc chọn **Thoát trên thiết bị này** sẽ cần cấp lại mã.
-
-Để thu hồi quyền từ xa, bỏ UID của thiết bị trong Rules và cấu hình web, Publish Rules rồi triển khai lại. Mỗi hồ sơ trình duyệt có một UID. Với dự án bật tự dọn tài khoản Anonymous, Firebase có thể xóa UID sau 30 ngày. [Firebase Anonymous Authentication](https://firebase.google.com/docs/auth/web/anonymous-auth).
+Liên kết chứa mã có thời hạn tối đa một giờ. Người giữ liên kết trong thời hạn đó có thể mở phiên quản trị, vì vậy chỉ trao riêng cho người được cấp quyền. Để ngừng quyền của một UID, xóa UID khỏi Rules rồi Publish và đồng bộ cấu hình Render. [Cách Firebase xác thực token riêng](https://firebase.google.com/docs/auth/web/custom-auth).
 
 ## Publish bằng CLI nếu bạn tự chọn
 
