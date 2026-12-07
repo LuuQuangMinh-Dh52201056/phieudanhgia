@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
-import { Link2, LockKeyhole, LogOut, ShieldCheck } from 'lucide-react'
-import { AdminDashboardLayout, AdminDashboardStats, type AdminView } from './AdminDashboardLayout'
+import { LogOut, ShieldCheck } from 'lucide-react'
+import { AdminDashboardLayout, type AdminView } from './AdminDashboardLayout'
+import { PublicTrainingOverview } from './PublicTrainingOverview'
 import { consumeAdminAccessLink, signOutAdmin, subscribeAdminSession } from '../services/adminAuthStore'
 import type { AdminSession } from '../types/adminAuth'
-import { formatDate, getTodayInputValue } from '../utils/evaluation'
 import '../styles/admin-auth.css'
 
 const initialSession: AdminSession = {
@@ -80,31 +80,16 @@ export function AdminAuthGate({ children }: { children: ReactNode }) {
     </>
   }
 
-  const displayError = error || session.error
-  return <div className="admin-dashboard">
+  return <div className="admin-dashboard admin-dashboard--public">
     <AdminDashboardLayout
       view={view}
       onViewChange={setView}
-      status={checking ? 'Đang xác thực' : 'Cần liên kết riêng'}
-      statusAttention={!checking}
+      mode="public"
+      status="Xem trực tiếp"
     >
-      {view === 'overview' && <AdminDashboardStats todayLabel={formatDate(getTodayInputValue())} />}
-      {checking ? <section className="admin-card admin-auth-card" role="status">
-        <p>{openingLink ? 'Đang mở liên kết quản trị…' : 'Đang kiểm tra phiên quản trị…'}</p>
-      </section> : <section className="admin-card admin-auth-card" aria-label="Quyền truy cập quản trị">
-        <header className="admin-auth-card-heading">
-          <span aria-hidden="true"><LockKeyhole size={20} /></span>
-          <h2>{session.configured ? 'Mở liên kết quản trị riêng' : 'Chưa cấu hình quản trị'}</h2>
-        </header>
-        <p>{session.configured
-          ? 'Mở liên kết do trung tâm cấp trên trình duyệt này để sử dụng phiếu đánh giá, giáo viên và xe.'
-          : 'Liên hệ người phụ trách để cấu hình quyền truy cập trên Firebase.'}</p>
-        {displayError && <p className="admin-auth-error" role="alert">{displayError}</p>}
-        {session.user && <button className="admin-button" type="button" disabled={signingOut} onClick={() => { void signOut() }}>
-          <LogOut size={16} /> Kết thúc phiên hiện tại
-        </button>}
-        {session.configured && <small className="admin-auth-link-note"><Link2 size={14} /> Các lần sau, mở trang quản trị trực tiếp trên trình duyệt đã cấp quyền.</small>}
-      </section>}
+      {openingLink && <p className="admin-notice is-success" role="status">Đang mở liên kết quản trị…</p>}
+      {error && <p className="admin-notice is-error" role="alert">{error}</p>}
+      <PublicTrainingOverview view={view} />
     </AdminDashboardLayout>
   </div>
 }

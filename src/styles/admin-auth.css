@@ -1,12 +1,3 @@
-.admin-auth-card { width: min(100%, 550px); padding: clamp(16px, 3vw, 26px); }
-.admin-auth-card-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 13px; }
-.admin-auth-card-heading > span { display: grid; flex: 0 0 40px; height: 40px; place-items: center; color: var(--pg-green); border-radius: 10px; background: var(--pg-green-soft); }
-.admin-auth-card-heading h2 { margin: 0; color: var(--pg-ink); font-size: 17px; line-height: 1.45; font-weight: 700; }
-.admin-auth-card > p { margin: 0; color: var(--pg-muted); font-size: 13px; line-height: 1.65; }
-.admin-auth-card > .admin-button { margin-top: 14px; }
-.admin-auth-card > .admin-auth-error { margin-top: 14px; padding: 10px 12px; border: 1px solid #edd3ce; border-radius: 8px; color: #92382f; background: #fff4f1; overflow-wrap: anywhere; }
-.admin-auth-link-note { display: flex; align-items: flex-start; gap: 7px; margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--pg-line); color: #365d49; font-size: 12px; line-height: 1.6; }
-.admin-auth-link-note > svg { flex: 0 0 14px; margin-top: 2px; color: var(--pg-green); }
 .admin-auth-toolbar { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 9px 18px; min-height: 46px; padding: 6px 36px; border-bottom: 1px solid var(--pg-line); color: var(--pg-muted); background: #eff7f2; font-family: 'Be Vietnam Pro', sans-serif; }
 .admin-auth-toolbar > div { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; min-width: 0; font-size: 11px; }
 .admin-auth-toolbar > div > svg { flex: 0 0 15px; width: 15px; height: 15px; color: var(--pg-green); }

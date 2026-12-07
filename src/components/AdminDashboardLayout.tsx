@@ -26,22 +26,30 @@ const views = {
 
 export type AdminView = keyof typeof views
 
+const publicDescriptions: Record<AdminView, string> = {
+  overview: 'Tra cứu danh mục đào tạo và bắt đầu lập phiếu đánh giá thực hành lái xe.',
+  records: 'Xem các loại phiếu đánh giá thực hành đang được sử dụng tại trung tâm.',
+  directory: 'Tra cứu giáo viên, biển số và hạng xe đào tạo.',
+}
+
 interface AdminDashboardLayoutProps {
   view: AdminView
   onViewChange: (view: AdminView) => void
+  mode?: 'public' | 'admin'
   status: string
   statusAttention?: boolean
   headingActions?: ReactNode
   children: ReactNode
 }
 
-export function AdminDashboardLayout({ view, onViewChange, status, statusAttention, headingActions, children }: AdminDashboardLayoutProps) {
+export function AdminDashboardLayout({ view, onViewChange, mode = 'admin', status, statusAttention, headingActions, children }: AdminDashboardLayoutProps) {
   const { label, title, description } = views[view]
+  const publicView = mode === 'public'
   return <>
     <aside className="admin-sidebar">
       <a href="/" className="admin-sidebar-brand" aria-label="Phú Giáo — về trang tạo phiếu"><TrainingCenterBrand compact /></a>
-      <span className="admin-sidebar-caption">KHÔNG GIAN QUẢN TRỊ</span>
-      <nav aria-label="Điều hướng quản trị">
+      <span className="admin-sidebar-caption">{publicView ? 'ĐÀO TẠO LÁI XE' : 'KHÔNG GIAN QUẢN TRỊ'}</span>
+      <nav aria-label={publicView ? 'Điều hướng đào tạo' : 'Điều hướng quản trị'}>
         {(Object.keys(views) as AdminView[]).map((id) => {
           const { Icon, label } = views[id]
           return <button key={id} type="button" aria-current={view === id ? 'page' : undefined} onClick={() => onViewChange(id)}>
@@ -58,11 +66,11 @@ export function AdminDashboardLayout({ view, onViewChange, status, statusAttenti
       </header>
       <div className="admin-workspace">
         <section className="admin-page-heading">
-          <div><h1>{title}</h1><p>{description}</p></div>
+          <div><h1>{title}</h1><p>{publicView ? publicDescriptions[view] : description}</p></div>
           {headingActions}
         </section>
         {children}
-        <footer className="admin-workspace-footer"><span>PHÚ GIÁO</span><p>Chất lượng từ những điều tận tâm.</p><span>Quản lý đào tạo</span></footer>
+        <footer className="admin-workspace-footer"><span>PHÚ GIÁO</span><p>Trung tâm Giáo dục nghề nghiệp</p><span>{publicView ? 'Thông tin đào tạo' : 'Quản lý đào tạo'}</span></footer>
       </div>
     </main>
   </>

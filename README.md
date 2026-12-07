@@ -39,7 +39,7 @@ Các biến bắt buộc gồm `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMA
 
 ## Thiết lập quyền sửa và xóa trên Firebase
 
-Đường dẫn quản trị mở thẳng Tổng quan. Dùng liên kết riêng để kích hoạt quyền trên trình duyệt lần đầu. Các lần sau, trình duyệt mở trực tiếp dữ liệu và các thao tác quản lý từ phiên Firebase đã lưu. [Cách cấp và thu hồi quyền quản trị](firebase/README.md#cấp-liên-kết-quản-trị-riêng).
+Đường dẫn quản trị mở trực tiếp trang tra cứu công khai, gồm danh mục giáo viên, xe, các loại phiếu và lối vào lập phiếu. Phiếu đã lưu và các thao tác quản lý tải khi trình duyệt có phiên Firebase được cấp quyền. [Cách cấp và thu hồi quyền quản trị](firebase/README.md#cấp-liên-kết-quản-trị-riêng).
 
 Danh sách UID cho project `webdanhgia-3417e` đã được khai báo trong `firebase/firestore.rules` và `render.yaml`. Nếu dịch vụ Render được tạo ngoài Blueprint, bản build vẫn lấy danh sách từ Rules trong Git khi biến UID bị thiếu. Firebase áp dụng quyền dữ liệu sau khi Publish Rules trên Console.
 
