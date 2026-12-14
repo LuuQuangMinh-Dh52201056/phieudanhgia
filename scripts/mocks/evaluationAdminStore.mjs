@@ -1,5 +1,13 @@
 import { beginOperation, publishRecords, state } from './runtime.mjs'
 
+export function subscribeLegacyArchiveRead(onEnabled) {
+  let active = true
+  queueMicrotask(() => {
+    if (active) onEnabled(globalThis.__E2E_LEGACY_ARCHIVE__ === true)
+  })
+  return () => { active = false }
+}
+
 export function subscribeEvaluationAdminRecords(onRecords) {
   state.recordListeners.add(onRecords)
   queueMicrotask(() => {

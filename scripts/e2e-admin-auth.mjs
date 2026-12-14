@@ -163,4 +163,27 @@ export async function runAdminAuthScenarios({ browser, offlineContext, baseUrl, 
   } finally {
     await unconfigured.close()
   }
+
+  const legacyViewer = await contextWithSession(browser, offlineContext, signedOut)
+  try {
+    await legacyViewer.addInitScript(() => { window.__E2E_LEGACY_ARCHIVE__ = true })
+    const page = await legacyViewer.newPage()
+    await page.goto(new URL('/admin/giaovien/A@7979', baseUrl).href)
+    await page.getByRole('heading', { name: 'Phiếu đánh giá', exact: true }).waitFor()
+    await page.evaluate(() => window.__E2E_STORES__.replaceRecords([{
+      id: 'legacy-report', studentName: 'Học viên phiếu cũ', teacherName: 'Giáo viên mẫu',
+      trainingType: 'EXAM', vehicleCategory: 'B_MANUAL', evaluationDate: '2026-11-01',
+      teacherComment: 'Nhận xét trên phiếu đã lưu', createdAt: '', updatedAt: '',
+    }]))
+    await page.getByRole('button', { name: 'Học viên phiếu cũ', exact: true }).click()
+    const detail = page.getByRole('dialog', { name: 'Chi tiết phiếu của học viên Học viên phiếu cũ', exact: true })
+    await detail.getByText('Nhận xét trên phiếu đã lưu', { exact: true }).waitFor()
+    assert(await detail.getByRole('button', { name: /^(Sửa|Xóa) phiếu/ }).count() === 0, 'Chế độ xem trực tiếp không hiển thị thao tác sửa, xóa')
+    assert(await page.getByRole('button', { name: /^(Xuất CSV|Giáo viên & xe)$/ }).count() === 0, 'Chế độ xem trực tiếp không mở xuất CSV hoặc danh mục quản trị')
+    assert(await page.evaluate(() => window.__E2E_AUTH__.snapshot().linkCalls) === 0, 'Đường dẫn cũ mở phiếu khi được cấp quyền đọc công khai mà không cần xác thực')
+    await page.goto(url)
+    await assertPrivateGate(page, assert)
+  } finally {
+    await legacyViewer.close()
+  }
 }

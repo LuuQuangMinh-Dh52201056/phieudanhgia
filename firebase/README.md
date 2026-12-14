@@ -7,12 +7,18 @@ Các file trong thư mục này chỉ chuẩn bị cấu hình. Sửa file hoặ
 | Dữ liệu | Chưa đăng nhập / tài khoản thường | UID quản trị được cấp quyền |
 | --- | --- | --- |
 | `trainingTeachers`, `trainingVehicles` | Đọc danh mục để lập phiếu | Đọc, thêm, sửa, xóa |
-| `evaluations` | Tạo phiếu mới hợp lệ | Tạo, đọc, sửa, xóa |
+| `evaluations` | Tạo phiếu mới hợp lệ. Đọc khi dự án bật chế độ xem trực tiếp | Tạo, đọc, sửa, xóa |
 | Collection khác và các đường dẫn con | Từ chối | Từ chối |
 
 Nội dung tạo phiếu kiểm tra tên giáo viên, học viên, hạng xe, loại đánh giá, ngày và hai thời điểm do server cấp. Sửa danh mục giữ nguyên thời điểm tạo nếu có và cập nhật `updatedAt`. Phiếu đã sửa giữ mã, hạng xe, loại phiếu và thời điểm tạo. Firebase xác thực `updatedBy` và `updatedAt` cho lần sửa gần nhất.
 
-Rules mới **đóng quyền đọc/xóa phiếu công khai**. Các phiếu cũ, kể cả danh sách hiện có, giữ nguyên; cập nhật Rules không phải thao tác xóa dữ liệu. Rules đang có trên Firebase vẫn có hiệu lực đến khi bạn Publish bản mới. [Firebase giải thích cơ chế Rules](https://firebase.google.com/docs/firestore/security/get-started).
+Mặc định, quyền đọc, sửa và xóa phiếu dành cho quản trị. Firestore dùng Rules đã Publish trên Firebase. [Firebase giải thích cơ chế Rules](https://firebase.google.com/docs/firestore/security/get-started).
+
+## Mở xem trực tiếp trên đường dẫn cũ
+
+Khi trung tâm muốn công bố hồ sơ hiện có, Publish Rules trong thư mục này rồi dùng Firebase Console để tạo document `archiveSettings/legacyView` với trường Boolean `publicRead` bằng `true`. Người mở đúng đường dẫn cũ sẽ thấy danh sách và chi tiết phiếu mà không cần đăng nhập. Quyền sửa và xóa vẫn yêu cầu phiên được cấp quyền.
+
+Chế độ này cấp quyền đọc toàn bộ collection `evaluations`, kể cả qua API Firebase. Hồ sơ có thể chứa tên học viên, kết quả và nhận xét. Đặt `publicRead` bằng `false` để tắt quyền xem công khai.
 
 ## Cấp liên kết quản trị riêng
 

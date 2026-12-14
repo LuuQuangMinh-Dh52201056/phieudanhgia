@@ -11,6 +11,16 @@ service cloud.firestore {
         && request.auth.uid in adminUids;
     }
 
+    function isLegacyArchiveReadEnabled() {
+      let settings = /databases/$(database)/documents/archiveSettings/legacyView;
+      return exists(settings) && get(settings).data.get('publicRead', false) == true;
+    }
+
+    // The non-secret switch is managed by the Firebase project operator.
+    match /archiveSettings/legacyView {
+      allow get: if true;
+    }
+
     function validTeacherFields(data) {
       return data.name is string
         && data.name.size() > 0
@@ -74,7 +84,7 @@ service cloud.firestore {
       allow delete: if isTrainingAdmin();
     }
 
-    // Anonymous teachers create new records. Student records are private to admins.
+    // Anonymous teachers can create records. Public viewing is opt-in.
     match /evaluations/{evaluationId} {
       /* Cho phép website tạo phiếu mới mà không cần đăng nhập. */
       allow create: if
@@ -89,8 +99,7 @@ service cloud.firestore {
         && !request.resource.data.keys().hasAny(['updatedBy'])
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
-      /* Chỉ tài khoản quản trị được đọc danh sách và chi tiết phiếu. */
-      allow read: if isTrainingAdmin();
+      allow read: if isTrainingAdmin() || isLegacyArchiveReadEnabled();
       /* Quản trị được sửa nội dung với mã người sửa và thời gian do Firebase xác thực. */
       allow update: if isTrainingAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([

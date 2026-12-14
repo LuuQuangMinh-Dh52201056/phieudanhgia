@@ -40,7 +40,9 @@ Các biến bắt buộc gồm `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMA
 
 ## Thiết lập quyền sửa và xóa trên Firebase
 
-Trang lập phiếu dành cho giáo viên. Trang `/tra-cuu` cung cấp mẫu phiếu và danh mục đào tạo. Kho hồ sơ chỉ mở khi dùng liên kết riêng đã được cấp hoặc mở lại trên trình duyệt còn phiên được cấp quyền. Sau khi xác minh, kho mở thẳng danh sách phiếu đã lưu. [Cách cấp và thu hồi quyền quản trị](firebase/README.md#cấp-liên-kết-quản-trị-riêng).
+Trang lập phiếu dành cho giáo viên. Trang `/tra-cuu` cung cấp mẫu phiếu và danh mục đào tạo. Để quản lý hồ sơ, dùng liên kết riêng đã được cấp hoặc mở lại trên trình duyệt còn phiên được cấp quyền. Sau khi xác minh, kho mở thẳng danh sách phiếu đã lưu. [Cách cấp và thu hồi quyền quản trị](firebase/README.md#cấp-liên-kết-quản-trị-riêng).
+
+Đường dẫn cũ có thể mở trực tiếp danh sách phiếu ở chế độ chỉ xem khi trung tâm bật quyền đọc công khai trên Firebase. [Cách bật chế độ xem trực tiếp](firebase/README.md#mở-xem-trực-tiếp-trên-đường-dẫn-cũ).
 
 Danh sách UID cho project `webdanhgia-3417e` đã được khai báo trong `firebase/firestore.rules` và `render.yaml`. Nếu dịch vụ Render được tạo ngoài Blueprint, bản build vẫn lấy danh sách từ Rules trong Git khi biến UID bị thiếu. Firebase áp dụng quyền dữ liệu sau khi Publish Rules trên Console.
 

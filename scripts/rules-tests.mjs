@@ -108,6 +108,28 @@ try {
     })
   }
 
+  await check('operator opt-in allows public viewing of saved evaluations, with edits and deletes still denied', async () => {
+    const settings = (db) => doc(db, 'archiveSettings', 'legacyView')
+    const legacy = doc(anonymous, 'evaluations', 'legacy')
+    const setPublicRead = (publicRead) => env.withSecurityRulesDisabled(
+      (context) => setDoc(settings(context.firestore()), { publicRead }),
+    )
+    await allow(getDoc(settings(anonymous)))
+    await deny(getDocs(collection(anonymous, 'archiveSettings')))
+    await deny(setDoc(settings(anonymous), { publicRead: true }))
+    await deny(setDoc(settings(admin), { publicRead: true }))
+    await setPublicRead('true')
+    await deny(getDocs(collection(anonymous, 'evaluations')))
+    await setPublicRead(true)
+    assert.equal((await allow(getDocs(collection(anonymous, 'evaluations')))).size, 1)
+    assert.equal((await allow(getDoc(legacy))).data().trainingType, 'COURSE')
+    await deny(updateDoc(legacy, evaluationEdit()))
+    await deny(deleteDoc(legacy))
+    await setPublicRead(false)
+    await deny(getDocs(collection(anonymous, 'evaluations')))
+    await allow(getDoc(doc(admin, 'evaluations', 'legacy')))
+  })
+
   await check('approved device UID can administer private evaluations', async () => {
     const reference = doc(approvedDevice, 'evaluations', 'device-check')
     await allow(setDoc(reference, evaluation()))

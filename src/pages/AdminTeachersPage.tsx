@@ -189,8 +189,9 @@ function RecordPagination({ total, page, onChange }: { total: number; page: numb
   </nav>
 }
 
-export default function AdminTeachersPage({ initialView = 'overview' }: { initialView?: AdminView }) {
-  const [view, setView] = useState<AdminView>(initialView)
+export default function AdminTeachersPage({ initialView = 'overview', readOnly = false }: { initialView?: AdminView; readOnly?: boolean }) {
+  const [activeView, setView] = useState<AdminView>(initialView)
+  const view = readOnly && activeView === 'directory' ? 'records' : activeView
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
   const [records, setRecords] = useState<EvaluationAdminRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -392,9 +393,9 @@ export default function AdminTeachersPage({ initialView = 'overview' }: { initia
 
   const rowActions = (record: EvaluationAdminRecord) => <div className="admin-row-actions">
     <button type="button" className="admin-open-row-action" aria-label={`Xem chi tiết phiếu của ${record.studentName}`} title="Xem chi tiết" onClick={() => setSelectedRecordId(record.id)}><Eye size={17} /><span>Xem</span></button>
-    <button type="button" aria-label={`Sửa phiếu của ${record.studentName}`} title="Sửa phiếu" onClick={() => requestEdit(record)}><Pencil size={17} /><span>Sửa</span></button>
+    {!readOnly && <button type="button" aria-label={`Sửa phiếu của ${record.studentName}`} title="Sửa phiếu" onClick={() => requestEdit(record)}><Pencil size={17} /><span>Sửa</span></button>}
     <button type="button" className="admin-export-row-action" aria-label={`Tải lại ảnh phiếu của ${record.studentName}`} title="Tải lại ảnh" disabled={Boolean(exportingId)} onClick={() => { void downloadHistoricalReport(record) }}>{exportingId === record.id ? <LoaderCircle size={17} className="admin-spin" /> : <Download size={17} />}<span>Ảnh</span></button>
-    <button type="button" className="is-danger" aria-label={`Xóa phiếu của ${record.studentName}`} title="Xóa phiếu" disabled={deleting} onClick={() => requestDelete(record)}><Trash2 size={17} /><span>Xóa</span></button>
+    {!readOnly && <button type="button" className="is-danger" aria-label={`Xóa phiếu của ${record.studentName}`} title="Xóa phiếu" disabled={deleting} onClick={() => requestDelete(record)}><Trash2 size={17} /><span>Xóa</span></button>}
   </div>
 
   const recordTable = (items: EvaluationAdminRecord[]) => <div className="admin-table-scroll"><table className="admin-table admin-record-table" role="table">
@@ -417,11 +418,12 @@ export default function AdminTeachersPage({ initialView = 'overview' }: { initia
       <AdminDashboardLayout
         view={view}
         onViewChange={setView}
+        readOnly={readOnly}
         status={loading ? 'Đang đồng bộ' : recordsError ? 'Kết nối gián đoạn' : 'Cập nhật trực tiếp'}
         statusAttention={Boolean(recordsError)}
         headingActions={view !== 'directory' && <div className="admin-heading-actions">
           <button type="button" className="admin-button" disabled={loading} onClick={refresh}><RefreshCw size={16} className={loading ? 'admin-spin' : ''} />Làm mới</button>
-          <button type="button" className="admin-button" disabled={!(view === 'records' ? filteredRecords : records).length || Boolean(recordsError)} onClick={() => exportCsv(view === 'records' ? filteredRecords : records)}><ArrowDownToLine size={17} />Xuất CSV</button>
+          {!readOnly && <button type="button" className="admin-button" disabled={!(view === 'records' ? filteredRecords : records).length || Boolean(recordsError)} onClick={() => exportCsv(view === 'records' ? filteredRecords : records)}><ArrowDownToLine size={17} />Xuất CSV</button>}
           <a className="admin-button is-primary" href="/"><Plus size={17} />Tạo phiếu</a>
         </div>}
       >
@@ -545,19 +547,19 @@ export default function AdminTeachersPage({ initialView = 'overview' }: { initia
           <p className="admin-record-id">Mã phiếu {selectedRecord.id}</p>
         </div>
         <footer>
-          <button className="admin-button is-danger" type="button" disabled={deleting} onClick={() => requestDelete(selectedRecord)}><Trash2 size={16} />Xóa phiếu</button>
-          <button className="admin-button" type="button" onClick={() => requestEdit(selectedRecord)}><Pencil size={16} />Sửa phiếu</button>
+          {!readOnly && <button className="admin-button is-danger" type="button" disabled={deleting} onClick={() => requestDelete(selectedRecord)}><Trash2 size={16} />Xóa phiếu</button>}
+          {!readOnly && <button className="admin-button" type="button" onClick={() => requestEdit(selectedRecord)}><Pencil size={16} />Sửa phiếu</button>}
           {!photoDevice && <button className="admin-button" type="button" disabled={Boolean(exportingId)} onClick={() => { void downloadHistoricalReport(selectedRecord, true) }}><ImageIcon size={16} />Xem ảnh phiếu</button>}
           <button className="admin-button is-primary" type="button" disabled={Boolean(exportingId)} onClick={() => { void downloadHistoricalReport(selectedRecord) }}>{exportingId === selectedRecord.id ? <LoaderCircle className="admin-spin" size={17} /> : <Download size={17} />}{exportingId === selectedRecord.id ? 'Đang tạo ảnh...' : photoDevice ? 'Lưu ảnh' : 'Tải ảnh PNG'}</button>
         </footer>
       </section></div>}
-      {editTarget && <AdminEvaluationEditDialog key={editTarget.record.id} {...editTarget} describeError={describeError}
+      {!readOnly && editTarget && <AdminEvaluationEditDialog key={editTarget.record.id} {...editTarget} describeError={describeError}
         onClose={() => setEditTarget(null)} onSave={async (input) => {
           await updateEvaluationAdminRecord(editTarget.record, input)
           setMessage('Đã cập nhật phiếu đánh giá.')
         }} />}
       {reportImage && <ReportImageDialog image={reportImage} device={photoDevice} onClose={() => setReportImage(null)} />}
-      <ConfirmDialog open={Boolean(deleteTarget)} title="Xóa phiếu đánh giá?" description={`Phiếu của ${deleteTarget?.studentName || 'học viên'} sẽ được xóa vĩnh viễn khỏi hệ thống.`} confirmLabel="Xóa phiếu" busy={deleting} error={deleteError} onCancel={() => { if (!deleting) setDeleteTarget(null) }} onConfirm={() => { void confirmDelete() }} />
+      {!readOnly && <ConfirmDialog open={Boolean(deleteTarget)} title="Xóa phiếu đánh giá?" description={`Phiếu của ${deleteTarget?.studentName || 'học viên'} sẽ được xóa vĩnh viễn khỏi hệ thống.`} confirmLabel="Xóa phiếu" busy={deleting} error={deleteError} onCancel={() => { if (!deleting) setDeleteTarget(null) }} onConfirm={() => { void confirmDelete() }} />}
       <div className="admin-print-host" aria-hidden="true">{exportState && (exportState.trainingType === 'COURSE' ? <EvaluationReport state={exportState} reportRef={reportRef} /> : <ChecklistReport state={exportState} reportRef={reportRef} />)}</div>
     </div>
   )

@@ -36,21 +36,27 @@ interface AdminDashboardLayoutProps {
   view: AdminView
   onViewChange: (view: AdminView) => void
   mode?: 'public' | 'admin'
+  readOnly?: boolean
   status: string
   statusAttention?: boolean
   headingActions?: ReactNode
   children: ReactNode
 }
 
-export function AdminDashboardLayout({ view, onViewChange, mode = 'admin', status, statusAttention, headingActions, children }: AdminDashboardLayoutProps) {
+export function AdminDashboardLayout({ view, onViewChange, mode = 'admin', readOnly = false, status, statusAttention, headingActions, children }: AdminDashboardLayoutProps) {
   const { label, title, description } = views[view]
   const publicView = mode === 'public'
+  const navigation = (Object.keys(views) as AdminView[]).filter((id) => !readOnly || id !== 'directory')
+  const caption = publicView ? 'ĐÀO TẠO LÁI XE' : readOnly ? 'TRA CỨU PHIẾU ĐÁNH GIÁ' : 'KHÔNG GIAN QUẢN TRỊ'
+  const navigationLabel = publicView ? 'Điều hướng đào tạo' : readOnly ? 'Điều hướng phiếu đánh giá' : 'Điều hướng quản trị'
+  const pageDescription = publicView ? publicDescriptions[view]
+    : readOnly && view === 'records' ? 'Tìm kiếm và xem lại các phiếu đánh giá đã lưu.' : description
   return <>
     <aside className="admin-sidebar">
       <a href="/" className="admin-sidebar-brand" aria-label="Phú Giáo — về trang tạo phiếu"><TrainingCenterBrand compact /></a>
-      <span className="admin-sidebar-caption">{publicView ? 'ĐÀO TẠO LÁI XE' : 'KHÔNG GIAN QUẢN TRỊ'}</span>
-      <nav aria-label={publicView ? 'Điều hướng đào tạo' : 'Điều hướng quản trị'}>
-        {(Object.keys(views) as AdminView[]).map((id) => {
+      <span className="admin-sidebar-caption">{caption}</span>
+      <nav aria-label={navigationLabel}>
+        {navigation.map((id) => {
           const { Icon, label } = views[id]
           return <button key={id} type="button" aria-current={view === id ? 'page' : undefined} onClick={() => onViewChange(id)}>
             <Icon size={20} /><span>{label}</span>{view === id && <ChevronRight size={15} />}
@@ -66,11 +72,11 @@ export function AdminDashboardLayout({ view, onViewChange, mode = 'admin', statu
       </header>
       <div className="admin-workspace">
         <section className="admin-page-heading">
-          <div><h1>{title}</h1><p>{publicView ? publicDescriptions[view] : description}</p></div>
+          <div><h1>{title}</h1><p>{pageDescription}</p></div>
           {headingActions}
         </section>
         {children}
-        <footer className="admin-workspace-footer"><span>PHÚ GIÁO</span><p>Trung tâm Giáo dục nghề nghiệp</p><span>{publicView ? 'Thông tin đào tạo' : 'Quản lý đào tạo'}</span></footer>
+        <footer className="admin-workspace-footer"><span>PHÚ GIÁO</span><p>Trung tâm Giáo dục nghề nghiệp</p><span>{publicView || readOnly ? 'Thông tin đào tạo' : 'Quản lý đào tạo'}</span></footer>
       </div>
     </main>
   </>

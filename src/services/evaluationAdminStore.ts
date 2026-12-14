@@ -199,6 +199,13 @@ export async function deleteEvaluationAdminRecord(id: string): Promise<void> {
   await runFirestoreWrite(() => deleteDoc(doc(firestoreDatabase, 'evaluations', documentId)), 'xóa phiếu đánh giá')
 }
 
+export function subscribeLegacyArchiveRead(onEnabled: (enabled: boolean) => void): () => void {
+  return onSnapshot(doc(firestoreDatabase, 'archiveSettings', 'legacyView'), { includeMetadataChanges: true },
+    (snapshot) => onEnabled(!snapshot.metadata.fromCache && snapshot.data()?.publicRead === true),
+    () => onEnabled(false),
+  )
+}
+
 export function subscribeEvaluationAdminRecords(
   onRecords: (records: EvaluationAdminRecord[]) => void,
   onError?: (error: Error) => void,

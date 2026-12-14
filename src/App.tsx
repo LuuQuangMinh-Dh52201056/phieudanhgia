@@ -34,7 +34,8 @@ function getPage() {
   try { pathname = decodeURIComponent(pathname) } catch { return 'evaluation' }
   const path = pathname.replace(/\/+$/, '')
   if (path === '/tra-cuu') return 'public'
-  if (['/ho-so', '/admin', '/admin/giaovien/A@7979'].includes(path)) return 'admin'
+  if (path === '/admin/giaovien/A@7979') return 'legacy-archive'
+  if (['/ho-so', '/admin'].includes(path)) return 'admin'
   return 'evaluation'
 }
 
@@ -45,6 +46,11 @@ export default function App() {
     window.addEventListener('popstate', update)
     return () => window.removeEventListener('popstate', update)
   }, [])
+  if (page === 'legacy-archive') return (
+    <AdminAuthGate legacyViewer={<AdminTeachersPage initialView="records" readOnly />}>
+      <AdminTeachersPage initialView="records" />
+    </AdminAuthGate>
+  )
   if (page === 'admin') return <AdminAuthGate><AdminTeachersPage initialView="records" /></AdminAuthGate>
   if (page === 'public') return <PublicTrainingPage />
   return <EvaluationWorkflow />

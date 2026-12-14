@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { ArrowLeft, LoaderCircle, LockKeyhole, LogOut, ShieldCheck } from 'lucide-react'
 import { TrainingCenterBrand } from './TrainingCenterBrand'
 import { consumeAdminAccessLink, signOutAdmin, subscribeAdminSession } from '../services/adminAuthStore'
+import { subscribeLegacyArchiveRead } from '../services/evaluationAdminStore'
 import type { AdminSession } from '../types/adminAuth'
 import '../styles/admin-auth.css'
 
@@ -13,11 +14,13 @@ const initialSession: AdminSession = {
   error: '',
 }
 
-export function AdminAuthGate({ children }: { children: ReactNode }) {
+export function AdminAuthGate({ children, legacyViewer }: { children: ReactNode; legacyViewer?: ReactNode }) {
   const [session, setSession] = useState(initialSession)
   const [openingLink, setOpeningLink] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState('')
+  const [legacyEnabled, setLegacyEnabled] = useState(false)
+  const hasLegacyViewer = Boolean(legacyViewer)
 
   useEffect(() => {
     const robots = document.createElement('meta')
@@ -28,6 +31,13 @@ export function AdminAuthGate({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => subscribeAdminSession(setSession), [])
+  useEffect(() => {
+    if (!hasLegacyViewer) {
+      setLegacyEnabled(false)
+      return
+    }
+    return subscribeLegacyArchiveRead(setLegacyEnabled)
+  }, [hasLegacyViewer])
   useEffect(() => {
     let active = true
     let requestNumber = 0
@@ -85,6 +95,8 @@ export function AdminAuthGate({ children }: { children: ReactNode }) {
       <Fragment key={session.user.uid}>{children}</Fragment>
     </>
   }
+
+  if (legacyEnabled && legacyViewer && !checking && !error) return legacyViewer
 
   const accessError = error || session.error
   return <main className="admin-access-screen">
