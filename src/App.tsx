@@ -3,6 +3,7 @@ import { LoaderCircle, X } from 'lucide-react'
 import { createChecklistItems } from './data/checklistConfigs'
 import { createEmergencyEvaluation, createLessonEvaluations } from './data/lessonConfigs'
 import { AdminAuthGate } from './components/AdminAuthGate'
+import { PublicTrainingPage } from './components/PublicTrainingOverview'
 import AdminTeachersPage from './pages/AdminTeachersPage'
 import { TeacherSelectionPage } from './pages/TeacherSelectionPage'
 import { VehicleSelectionPage } from './pages/VehicleSelectionPage'
@@ -28,20 +29,25 @@ function emptyEvaluation(): EvaluationState {
   }
 }
 
-function isAdminPath(): boolean {
+function getPage() {
   let pathname = window.location.pathname
-  try { pathname = decodeURIComponent(pathname) } catch { /* Keep a malformed path out of admin. */ }
-  return ['/admin', '/admin/giaovien/A@7979'].includes(pathname.replace(/\/+$/, ''))
+  try { pathname = decodeURIComponent(pathname) } catch { return 'evaluation' }
+  const path = pathname.replace(/\/+$/, '')
+  if (path === '/tra-cuu') return 'public'
+  if (['/ho-so', '/admin', '/admin/giaovien/A@7979'].includes(path)) return 'admin'
+  return 'evaluation'
 }
 
 export default function App() {
-  const [admin, setAdmin] = useState(isAdminPath)
+  const [page, setPage] = useState(getPage)
   useEffect(() => {
-    const update = () => setAdmin(isAdminPath())
+    const update = () => setPage(getPage())
     window.addEventListener('popstate', update)
     return () => window.removeEventListener('popstate', update)
   }, [])
-  return admin ? <AdminAuthGate><AdminTeachersPage /></AdminAuthGate> : <EvaluationWorkflow />
+  if (page === 'admin') return <AdminAuthGate><AdminTeachersPage initialView="records" /></AdminAuthGate>
+  if (page === 'public') return <PublicTrainingPage />
+  return <EvaluationWorkflow />
 }
 
 function EvaluationWorkflow() {

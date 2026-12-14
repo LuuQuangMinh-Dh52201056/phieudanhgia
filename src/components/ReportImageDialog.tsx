@@ -9,14 +9,14 @@ export interface ReportImage {
   original?: boolean
 }
 
-export function ReportImageDialog({ image, device, onClose }: { image: ReportImage; device: NonNullable<ReturnType<typeof getPhotoDevice>>; onClose: () => void }) {
+export function ReportImageDialog({ image, device, onClose }: { image: ReportImage; device: ReturnType<typeof getPhotoDevice>; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useId()
   const [url, setUrl] = useState('')
   const [notice, setNotice] = useState('')
   const [sharing, setSharing] = useState(false)
   const [file] = useState(() => getPngFile(image.blob, image.filename))
-  const canShare = canSharePng(file)
+  const canShare = Boolean(device && canSharePng(file))
 
   useEffect(() => {
     const objectUrl = URL.createObjectURL(image.blob)
@@ -53,7 +53,7 @@ export function ReportImageDialog({ image, device, onClose }: { image: ReportIma
         {sharing ? <LoaderCircle className="admin-spin" size={17} /> : <Share2 size={17} />}
         {device === 'ios' ? 'Lưu vào Ảnh' : 'Lưu vào bộ sưu tập'}
       </button>}
-      <p>{canShare ? photoSaveInstructions(device) : 'Nhấn giữ ảnh để xem các tùy chọn lưu của trình duyệt.'}</p>
+      {device && <p>{canShare ? photoSaveInstructions(device) : 'Nhấn giữ ảnh để xem các tùy chọn lưu của trình duyệt.'}</p>}
       {notice && <p role="status">{notice}</p>}
       {url && <>
         <img src={url} alt={`Phiếu đánh giá của ${image.studentName}`} />

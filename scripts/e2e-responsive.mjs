@@ -14,6 +14,10 @@ try {
     return url.origin === new URL(baseUrl).origin || ['blob:', 'data:'].includes(url.protocol) ? route.continue() : route.abort('blockedbyclient')
   })
   const capture = async (stage) => {
+    const adminNavigation = page.getByRole('link', { name: /^Quản trị/i })
+      .or(page.getByRole('button', { name: /^Quản trị/i }))
+      .or(page.locator('a[href="/admin"], a[href^="/admin/"]'))
+    if (await adminNavigation.count()) throw new Error(`The public ${stage} stage exposes administrator navigation`)
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 })
       await page.screenshot({ path: path.join(artifactDir, `flow-${stage}-${width}.png`), fullPage: true })
@@ -46,7 +50,7 @@ try {
   await page.getByRole('button', { name: 'Xem phiếu đánh giá', exact: true }).click()
   await page.getByTestId('evaluation-report').waitFor()
   await capture('report')
-  console.log('RESPONSIVE_QA_OK: six stages at 1440, 390 and 320px; no document overflow')
+  console.log('RESPONSIVE_QA_OK: six public stages at 1440, 390 and 320px; no overflow or admin navigation')
 } finally {
   await browser.close()
 }

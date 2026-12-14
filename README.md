@@ -8,7 +8,7 @@
 - Giáo viên chọn hạng xe và nội dung tập, nhập thông tin học viên, đánh giá rồi xem trước phiếu. Bấm **Lưu phiếu đánh giá** để chốt nội dung tại trung tâm và mở thao tác lưu ảnh.
 - Giáo viên chọn tên từ danh mục chung. Xe được lọc đúng BSS, BTĐ, C1. Lần tập chọn từ 1 đến 10.
 - Cơ bản có 16 mục; đường trường có 11 mục. Sa hình B có 11 bài, C1 có 10 bài; tình huống khẩn cấp đánh giá riêng.
-- Admin có dashboard, tìm kiếm/lọc, nhóm theo giáo viên, sửa nội dung và kết quả trên phiếu đã lưu, xuất CSV và dựng lại ảnh.
+- Kho hồ sơ nội bộ mở thẳng danh sách phiếu đã lưu. Có thể tra cứu theo giáo viên, mở chi tiết, xem lại ảnh, sửa, xóa và xuất CSV.
 - Xóa phiếu, giáo viên và xe dùng hộp xác nhận trong trang, có trạng thái chờ, lỗi và thử lại. Chỉ báo thành công sau khi Firebase xác nhận; danh sách cập nhật theo thời gian thực.
 - Firebase lỗi quyền hoặc mất mạng được hiển thị rõ. Thao tác ghi/xóa có thời gian chờ hữu hạn; nếu mất kết nối sau khi gửi, yêu cầu vẫn có thể hoàn tất sau đó nên cần tải lại danh sách trước khi gửi lại.
 - Trên iPhone và Android, trang chuẩn bị ảnh ngay sau khi lưu phiếu. Nút lưu ảnh mở bảng chia sẻ của máy để chọn **Lưu hình ảnh** hoặc ứng dụng ảnh được thiết bị cung cấp. Khi trình duyệt thiếu chia sẻ tệp, trang mở ảnh để nhấn giữ. Máy tính có nút tải PNG. Khi ảnh lớn không dựng được, ứng dụng thử độ phân giải thấp hơn.
@@ -21,7 +21,8 @@ npm run test:server
 ```
 
 - Trang tạo phiếu: http://127.0.0.1:4173/
-- Trang quản trị: http://127.0.0.1:4173/admin/giaovien/A@7979
+- Trang tra cứu công khai: http://127.0.0.1:4173/tra-cuu
+- Kho hồ sơ với phiên quản trị giả lập: http://127.0.0.1:4173/ho-so
 
 Server này dùng dữ liệu thử trong bộ nhớ và không gọi Firebase thật. Các thay đổi mẫu mất khi tải lại trang. Tài khoản quản trị giả của bộ thử không phải tài khoản trên hệ thống thật.
 
@@ -39,7 +40,7 @@ Các biến bắt buộc gồm `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMA
 
 ## Thiết lập quyền sửa và xóa trên Firebase
 
-Đường dẫn quản trị mở trực tiếp trang tra cứu công khai, gồm danh mục giáo viên, xe, các loại phiếu và lối vào lập phiếu. Phiếu đã lưu và các thao tác quản lý tải khi trình duyệt có phiên Firebase được cấp quyền. [Cách cấp và thu hồi quyền quản trị](firebase/README.md#cấp-liên-kết-quản-trị-riêng).
+Trang lập phiếu dành cho giáo viên. Trang `/tra-cuu` cung cấp mẫu phiếu và danh mục đào tạo. Kho hồ sơ chỉ mở khi dùng liên kết riêng đã được cấp hoặc mở lại trên trình duyệt còn phiên được cấp quyền. Sau khi xác minh, kho mở thẳng danh sách phiếu đã lưu. [Cách cấp và thu hồi quyền quản trị](firebase/README.md#cấp-liên-kết-quản-trị-riêng).
 
 Danh sách UID cho project `webdanhgia-3417e` đã được khai báo trong `firebase/firestore.rules` và `render.yaml`. Nếu dịch vụ Render được tạo ngoài Blueprint, bản build vẫn lấy danh sách từ Rules trong Git khi biến UID bị thiếu. Firebase áp dụng quyền dữ liệu sau khi Publish Rules trên Console.
 

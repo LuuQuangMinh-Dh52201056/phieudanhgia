@@ -30,10 +30,7 @@ button svg, a svg { flex-shrink: 0; }
 .training-brand__copy strong { font: 800 25px/1.1 'Montserrat', sans-serif; letter-spacing: 1px; }
 .training-brand--compact .training-brand__mark { width: 46px; height: 46px; }
 .training-brand--compact .training-brand__copy strong { font-size: 21px; }
-.header-actions { display: flex; align-items: center; gap: 22px; }
 .header-note { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: var(--pg-muted); }
-.header-admin { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; border: 1px solid var(--pg-line); padding: 0 12px; border-radius: 9px; color: var(--pg-green); font-size: 12px; text-decoration: none; font-weight: 600; }
-.header-admin:hover { background: var(--pg-green-soft); }
 .stepper { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0 0 16px; }
 .stepper__item { position: relative; display: flex; align-items: center; gap: 10px; color: var(--pg-muted); font-size: 11px; }
 .stepper__item:not(:last-child)::after { content: ''; position: absolute; left: 40px; right: 12px; top: 14px; border-top: 1px solid #dce5dc; z-index: 0; }
@@ -292,7 +289,7 @@ button svg, a svg { flex-shrink: 0; }
 }
 @media (max-width: 760px) {
   .app-header__inner { padding: 0 20px; } .app-header__top { height: 71px; }
-  .header-note { display: none; } .header-admin { padding: 0 10px; font-size: 11px; }
+  .header-note { display: none; }
   .training-brand--compact .training-brand__copy small { font-size: 6px; }
   .training-brand--compact .training-brand__copy strong { font-size: 18px; }
   .training-brand--compact .training-brand__mark { width: 39px; height: 39px; }

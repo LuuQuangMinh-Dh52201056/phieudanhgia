@@ -31,13 +31,49 @@ async function checkPageWidth(page, assert, label) {
   assert(sizes.content <= sizes.viewport + 1, `${label}: trang bị tràn ngang ${sizes.content - sizes.viewport}px`)
 }
 
+async function checkArchivePagination(page, assert) {
+  const exam = records[0]
+  const items = Array.from({ length: 25 }, (_, i) => ({ ...exam, id: `batch-${i}`, studentName: `Học viên thử trang ${i}` }))
+  items.push({
+    ...exam,
+    id: 'legacy-record',
+    studentName: 'Học viên lưu trước đây',
+    createdAt: '',
+    updatedAt: '',
+    evaluationDate: '2025-08-12',
+    evaluationData: { trainingType: 'COURSE', lessons: [{ name: 'Bài dốc lưu trước đây', rating: 'NOTICE' }] },
+  })
+  await page.evaluate((nextRecords) => window.__E2E_STORES__.replaceRecords(nextRecords), items)
+  await page.getByRole('heading', { name: '26 phiếu đánh giá', exact: true }).waitFor()
+  const pagination = page.getByRole('navigation', { name: 'Phân trang phiếu đánh giá', exact: true })
+  await pagination.getByText('Phiếu 1–25 / 26', { exact: true }).waitFor()
+  assert(await pagination.getByRole('button', { name: 'Trang trước', exact: true }).isDisabled(), 'Chặn lùi khi ở trang đầu')
+  await pagination.getByRole('button', { name: 'Trang sau', exact: true }).click()
+  await pagination.getByText('Phiếu 26–26 / 26', { exact: true }).waitFor()
+  assert(await pagination.getByRole('button', { name: 'Trang sau', exact: true }).isDisabled(), 'Chặn tiến khi ở trang cuối')
+  await page.getByRole('button', { name: 'Xem chi tiết phiếu của Học viên lưu trước đây', exact: true }).click()
+  const legacy = page.getByRole('dialog', { name: 'Chi tiết phiếu của học viên Học viên lưu trước đây', exact: true })
+  await legacy.getByText('Bài dốc lưu trước đây', { exact: true }).waitFor()
+  await legacy.getByText('Cần lưu ý', { exact: true }).waitFor()
+  await legacy.getByRole('button', { name: 'Đóng chi tiết', exact: true }).click()
+
+  await page.getByRole('button', { name: 'Theo giáo viên', exact: true }).click()
+  await page.getByRole('button').filter({ hasText: exam.teacherName }).filter({ hasText: '26 phiếu' }).click()
+  const teacher = page.getByRole('dialog', { name: `Phiếu của giáo viên ${exam.teacherName}`, exact: true })
+  await teacher.getByRole('button', { name: 'Trang sau', exact: true }).click()
+  await teacher.getByRole('button', { name: 'Học viên lưu trước đây', exact: true }).waitFor()
+  await teacher.getByRole('button', { name: 'Đóng danh sách giáo viên', exact: true }).click()
+}
+
 export async function runAdminDataScenarios({ browser, offlineContext, baseUrl, artifactDir, assert }) {
   const context = await offlineContext(browser, { viewport: { width: 1440, height: 1000 } })
   const page = await context.newPage()
   try {
-    await page.goto(new URL('/admin/giaovien/A@7979', baseUrl).href)
+    await page.goto(new URL('/ho-so', baseUrl).href)
     await page.getByRole('button', { name: 'Phiếu đánh giá', exact: true }).waitFor()
     await page.evaluate((items) => window.__E2E_STORES__.replaceRecords(items), records)
+    await page.getByRole('heading', { name: '3 phiếu đánh giá', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Tổng quan', exact: true }).click()
     await page.getByRole('button', { name: 'An Sa Hình', exact: true }).waitFor()
     await checkPageWidth(page, assert, 'Tổng quan desktop')
     await page.screenshot({ path: path.join(artifactDir, 'admin-overview-desktop.png'), fullPage: true })
@@ -57,6 +93,7 @@ export async function runAdminDataScenarios({ browser, offlineContext, baseUrl, 
 
     await page.getByLabel('Tìm giáo viên', { exact: true }).fill('tran trong thuc')
     await page.getByRole('heading', { name: '2 phiếu đánh giá', exact: true }).waitFor()
+    await page.getByText('Bộ lọc nâng cao', { exact: true }).click()
     await page.getByLabel('Loại đánh giá', { exact: true }).selectOption('EXAM')
     await page.getByLabel('Hạng xe', { exact: true }).selectOption('BSS')
     await page.getByLabel('Tìm khóa học', { exact: true }).fill('K24')
@@ -76,6 +113,13 @@ export async function runAdminDataScenarios({ browser, offlineContext, baseUrl, 
       assert(detailText.includes(content), `Chi tiết phiếu thiếu dữ liệu đã lưu: ${content}`)
     }
     await detail.screenshot({ path: path.join(artifactDir, 'admin-record-detail-desktop.png') })
+    await detail.getByRole('button', { name: 'Xem ảnh phiếu', exact: true }).click()
+    const imagePreview = page.getByRole('dialog', { name: 'Ảnh phiếu đánh giá', exact: true })
+    const previewImage = imagePreview.getByRole('img', { name: 'Phiếu đánh giá của An Sa Hình', exact: true })
+    await previewImage.waitFor()
+    await previewImage.evaluate((image) => image.decode())
+    assert(await previewImage.evaluate((image) => image.naturalWidth >= 1080), 'Ảnh phiếu đã lưu phải xem lại được trực tiếp')
+    await imagePreview.getByRole('button', { name: 'Đóng ảnh', exact: true }).click()
     const historicalDownloadPromise = page.waitForEvent('download')
     await detail.getByRole('button', { name: 'Tải ảnh PNG', exact: true }).click()
     const historicalDownload = await historicalDownloadPromise
@@ -153,6 +197,8 @@ export async function runAdminDataScenarios({ browser, offlineContext, baseUrl, 
       await checkPageWidth(page, assert, `Danh mục ${width}px`)
       await page.screenshot({ path: path.join(artifactDir, `admin-directory-page-${width}.png`), fullPage: true })
     }
+    await page.getByRole('button', { name: 'Phiếu đánh giá', exact: true }).click()
+    await checkArchivePagination(page, assert)
   } finally {
     await context.close()
   }

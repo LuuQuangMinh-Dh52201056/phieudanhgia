@@ -5,7 +5,7 @@ import { createEmergencyEvaluation, getLessonConfigs, VEHICLE_LABELS } from '../
 import { useTrainingDirectory } from '../hooks/useTrainingDirectory'
 import { normalizeDirectoryName, normalizeVehiclePlate } from '../services/trainingDirectoryStore'
 import type { TrainingType } from '../types/evaluation'
-import type { AdminView } from './AdminDashboardLayout'
+import { AdminDashboardLayout, type AdminView } from './AdminDashboardLayout'
 import '../styles/public-training-overview.css'
 
 const evaluationTypes = [
@@ -14,8 +14,13 @@ const evaluationTypes = [
   { id: 'ROAD', name: 'Đường trường', description: 'Vận hành xe, quan sát và xử lý tình huống trên đường.', Icon: Route },
 ] satisfies { id: TrainingType; name: string; description: string; Icon: typeof BookOpenCheck }[]
 
-export function PublicTrainingOverview({ view }: { view: AdminView }) {
-  return view === 'records' ? <PublicEvaluationTypes /> : <PublicDirectory view={view} />
+export function PublicTrainingPage() {
+  const [view, setView] = useState<AdminView>('overview')
+  return <div className="admin-dashboard admin-dashboard--public">
+    <AdminDashboardLayout view={view} onViewChange={setView} mode="public" status="Xem trực tiếp">
+      {view === 'records' ? <PublicEvaluationTypes /> : <PublicDirectory view={view} />}
+    </AdminDashboardLayout>
+  </div>
 }
 
 function PublicDirectory({ view }: { view: Exclude<AdminView, 'records'> }) {

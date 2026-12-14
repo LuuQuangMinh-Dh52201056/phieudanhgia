@@ -7,6 +7,31 @@
 .admin-auth-toolbar button:hover:not(:disabled) { color: var(--pg-green); background: var(--pg-green-soft); }
 .admin-auth-toolbar > p { flex-basis: 100%; margin: 0; color: #92382f; font-size: 11px; line-height: 1.6; text-align: right; }
 
+.admin-access-screen {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px 16px;
+  background: radial-gradient(ellipse at top, #d9ede2, var(--pg-bg) 70%);
+}
+
+.admin-access-card {
+  width: min(100%, 490px);
+  padding: clamp(22px, 5vw, 38px);
+  border: 1px solid var(--pg-line);
+  border-top: 4px solid var(--pg-green);
+  border-radius: 18px;
+  background: var(--pg-surface);
+  box-shadow: 0 16px 48px #10493414;
+}
+
+.admin-access-icon { display: grid; width: 50px; height: 50px; margin-top: 26px; place-items: center; border-radius: 14px; color: var(--pg-green); background: var(--pg-green-soft); }
+.admin-access-card h1 { margin: 13px 0 9px; color: var(--pg-ink); font-size: clamp(21px, 5vw, 28px); line-height: 1.25; }
+.admin-access-card p { margin: 0; color: var(--pg-muted); line-height: 1.65; }
+.admin-access-card p.admin-access-error { margin-top: 12px; padding: 11px 13px; border: 1px solid #edd3ce; border-radius: 8px; color: #92382f; background: #fff4f1; }
+.admin-access-back { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; margin-top: 15px; color: var(--pg-green); font-size: 13px; font-weight: 700; }
+.admin-access-back:hover { text-decoration: underline; }
+
 @media (max-width: 760px) {
   .admin-auth-toolbar { justify-content: space-between; gap: 8px 12px; padding: 8px 16px; }
   .admin-auth-toolbar button { min-height: 40px; }

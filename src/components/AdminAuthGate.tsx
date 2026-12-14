@@ -1,7 +1,6 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
-import { LogOut, ShieldCheck } from 'lucide-react'
-import { AdminDashboardLayout, type AdminView } from './AdminDashboardLayout'
-import { PublicTrainingOverview } from './PublicTrainingOverview'
+import { ArrowLeft, LoaderCircle, LockKeyhole, LogOut, ShieldCheck } from 'lucide-react'
+import { TrainingCenterBrand } from './TrainingCenterBrand'
 import { consumeAdminAccessLink, signOutAdmin, subscribeAdminSession } from '../services/adminAuthStore'
 import type { AdminSession } from '../types/adminAuth'
 import '../styles/admin-auth.css'
@@ -16,10 +15,17 @@ const initialSession: AdminSession = {
 
 export function AdminAuthGate({ children }: { children: ReactNode }) {
   const [session, setSession] = useState(initialSession)
-  const [view, setView] = useState<AdminView>('overview')
   const [openingLink, setOpeningLink] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    const robots = document.createElement('meta')
+    robots.name = 'robots'
+    robots.content = 'noindex, nofollow'
+    document.head.append(robots)
+    return () => robots.remove()
+  }, [])
 
   useEffect(() => subscribeAdminSession(setSession), [])
   useEffect(() => {
@@ -80,16 +86,19 @@ export function AdminAuthGate({ children }: { children: ReactNode }) {
     </>
   }
 
-  return <div className="admin-dashboard admin-dashboard--public">
-    <AdminDashboardLayout
-      view={view}
-      onViewChange={setView}
-      mode="public"
-      status="Xem trực tiếp"
-    >
-      {openingLink && <p className="admin-notice is-success" role="status">Đang mở liên kết quản trị…</p>}
-      {error && <p className="admin-notice is-error" role="alert">{error}</p>}
-      <PublicTrainingOverview view={view} />
-    </AdminDashboardLayout>
-  </div>
+  const accessError = error || session.error
+  return <main className="admin-access-screen">
+    <section className="admin-access-card" aria-labelledby="admin-access-title">
+      <TrainingCenterBrand compact />
+      <span className="admin-access-icon" aria-hidden="true">
+        {checking ? <LoaderCircle className="admin-spin" size={24} /> : <LockKeyhole size={24} />}
+      </span>
+      <h1 id="admin-access-title">Hồ sơ đánh giá nội bộ</h1>
+      {checking
+        ? <p role="status">{openingLink ? 'Đang mở liên kết quản trị…' : 'Đang kiểm tra quyền truy cập…'}</p>
+        : <p>Mở liên kết riêng được trung tâm cấp để xem và quản lý phiếu đã lưu.</p>}
+      {accessError && <p className="admin-access-error" role="alert">{accessError}</p>}
+      <a className="admin-access-back" href="/"><ArrowLeft size={16} aria-hidden="true" /> Về trang lập phiếu</a>
+    </section>
+  </main>
 }

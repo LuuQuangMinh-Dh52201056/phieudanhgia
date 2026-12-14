@@ -3,7 +3,7 @@ import { applicationDefault, deleteApp, initializeApp } from 'firebase-admin/app
 import { getAuth } from 'firebase-admin/auth'
 
 const projectId = 'webdanhgia-3417e'
-const adminPage = 'https://phieudanhgia.onrender.com/admin/giaovien/A@7979'
+const adminPage = 'https://phieudanhgia.onrender.com/ho-so'
 const [requestedUid, ...rest] = process.argv.slice(2)
 
 if (requestedUid === '--help') {
